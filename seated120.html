@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEATED120 — Leg Raise Challenge</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #1e1e2e;
+    --accent: #e8ff47;
+    --accent2: #47ffe8;
+    --accent3: #ff4778;
+    --text: #f0f0f8;
+    --muted: #6b6b8a;
+    --success: #47ffe8;
+    --warn: #ffb347;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-wrapper { position: relative; z-index: 1; }
+
+  /* HEADER */
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-block .logo-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .logo-block .logo-sub {
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .live-clock {
+    text-align: right;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .live-clock .clock-time {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent2);
+    display: block;
+    letter-spacing: 3px;
+  }
+
+  /* MAIN */
+  .main-content { padding: 32px 20px 60px; max-width: 1200px; margin: 0 auto; }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.yellow::before { background: var(--accent); }
+  .stat-card.cyan::before { background: var(--accent2); }
+  .stat-card.red::before { background: var(--accent3); }
+  .stat-card.warn::before { background: var(--warn); }
+
+  .stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .stat-value.yellow { color: var(--accent); }
+  .stat-value.cyan { color: var(--accent2); }
+  .stat-value.red { color: var(--accent3); }
+  .stat-value.warn { color: var(--warn); }
+  .stat-sub {
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .prog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .prog-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .prog-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .prog-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 0;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .prog-days {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.58rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* LOG FORM */
+  .log-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .section-title span { color: var(--accent); }
+
+  .form-label-custom {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .input-custom {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  .input-custom:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(232,255,71,0.1);
+  }
+  .input-custom::placeholder { color: var(--muted); }
+
+  .btn-log {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    padding: 12px 32px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .btn-log:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(232,255,71,0.25);
+  }
+  .btn-log:active { transform: translateY(0); }
+
+  /* DAY GRID */
+  .grid-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    gap: 4px;
+  }
+  .day-dot {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.5rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Mono', monospace;
+    position: relative;
+  }
+  .day-dot:hover { border-color: var(--accent); color: var(--accent); }
+  .day-dot.done {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0f;
+  }
+  .day-dot.today {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    box-shadow: 0 0 8px rgba(71,255,232,0.3);
+  }
+  .day-dot.today.done {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #0a0a0f;
+  }
+
+  /* LOG TABLE */
+  .table-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .log-table { width: 100%; border-collapse: collapse; }
+  .log-table th {
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 400;
+  }
+  .log-table td {
+    padding: 10px 12px;
+    font-size: 0.78rem;
+    border-bottom: 1px solid rgba(30,30,46,0.5);
+    vertical-align: middle;
+  }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table tr:hover td { background: rgba(232,255,71,0.03); }
+
+  .badge-done {
+    background: rgba(232,255,71,0.12);
+    color: var(--accent);
+    border-radius: 2px;
+    padding: 2px 8px;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+  }
+
+  .btn-edit, .btn-delete {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 3px 8px;
+    transition: all 0.15s;
+  }
+  .btn-edit { color: var(--accent2); }
+  .btn-edit:hover { border-color: var(--accent2); background: rgba(71,255,232,0.08); }
+  .btn-delete { color: var(--accent3); margin-left: 4px; }
+  .btn-delete:hover { border-color: var(--accent3); background: rgba(255,71,120,0.08); }
+
+  /* CHART */
+  .chart-bar-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 80px;
+    margin-top: 12px;
+  }
+  .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .chart-bar {
+    width: 100%;
+    background: linear-gradient(0deg, var(--accent), rgba(232,255,71,0.4));
+    border-radius: 1px 1px 0 0;
+    min-height: 2px;
+    transition: height 0.4s ease;
+    position: relative;
+  }
+  .chart-bar:hover::after {
+    content: attr(data-val);
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #0a0a0f;
+    font-size: 0.55rem;
+    padding: 1px 4px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .chart-label { font-size: 0.45rem; color: var(--muted); margin-top: 4px; }
+
+  /* EDIT MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 32px;
+    width: 100%;
+    max-width: 420px;
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.95); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-save {
+    flex: 1;
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    flex: 1;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 2px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .btn-cancel:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* TOAST */
+  .toast-bar {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: #0a0a0f;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    padding: 10px 28px;
+    border-radius: 2px;
+    z-index: 9999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast-bar.show { transform: translateX(-50%) translateY(0); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+  }
+
+  /* STREAK FLAME */
+  .streak-icon { font-size: 1.2rem; }
+
+  @media (max-width: 576px) {
+    .site-header { padding: 14px 16px; }
+    .logo-block .logo-title { font-size: 1.5rem; }
+    .main-content { padding: 20px 12px 60px; }
+    .stat-value { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo-block">
+      <div class="logo-title">SEATED<span style="color:var(--accent2)">120</span></div>
+      <div class="logo-sub">Leg Raise Challenge</div>
+    </div>
+    <div class="live-clock">
+      <span class="clock-time" id="clockTime">00:00:00</span>
+      <span id="clockDate"></span>
+    </div>
+  </header>
+
+  <div class="main-content">
+
+    <!-- STATS ROW -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card yellow">
+          <div class="stat-label">Day</div>
+          <div class="stat-value yellow" id="statDay">0</div>
+          <div class="stat-sub">of 120</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card cyan">
+          <div class="stat-label">Total Reps</div>
+          <div class="stat-value cyan" id="statTotalReps">0</div>
+          <div class="stat-sub">all sessions</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card red">
+          <div class="stat-label">Streak 🔥</div>
+          <div class="stat-value red" id="statStreak">0</div>
+          <div class="stat-sub">days in a row</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card warn">
+          <div class="stat-label">Best Day</div>
+          <div class="stat-value warn" id="statBest">0</div>
+          <div class="stat-sub">reps in one session</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-section mb-4">
+      <div class="prog-header">
+        <span class="prog-title">Challenge Progress</span>
+        <span class="prog-pct" id="progPct">0%</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="progFill" style="width:0%"></div>
+      </div>
+      <div class="prog-days">
+        <span>Day 1</span>
+        <span id="progDaysLeft">120 days remaining</span>
+        <span>Day 120</span>
+      </div>
+    </div>
+
+    <!-- LOG FORM + CHART -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <div class="log-section h-100">
+          <div class="section-title"><span>+</span> LOG SESSION</div>
+          <div class="mb-3">
+            <label class="form-label-custom">Date</label>
+            <input type="date" class="input-custom" id="inputDate">
+          </div>
+          <div class="mb-3">
+            <label class="form-label-custom">Time</label>
+            <input type="time" class="input-custom" id="inputTime">
+          </div>
+          <div class="mb-3">
+            <label class="form-label-custom">Reps Completed</label>
+            <input type="number" class="input-custom" id="inputReps" placeholder="e.g. 15" min="1" max="999">
+          </div>
+          <div class="mb-4">
+            <label class="form-label-custom">Notes (optional)</label>
+            <input type="text" class="input-custom" id="inputNotes" placeholder="e.g. Felt strong today">
+          </div>
+          <button class="btn-log" onclick="logSession()">LOG REPS</button>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="log-section h-100">
+          <div class="section-title"><span style="color:var(--accent2)">~</span> LAST 14 DAYS</div>
+          <div class="chart-bar-wrap" id="chartBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY GRID -->
+    <div class="grid-section mb-4">
+      <div class="section-title"><span style="color:var(--accent3)">■</span> 120-DAY MAP</div>
+      <div class="day-grid" id="dayGrid"></div>
+    </div>
+
+    <!-- LOG TABLE -->
+    <div class="table-section">
+      <div class="section-title"><span style="color:var(--warn)">≡</span> SESSION LOG</div>
+      <div id="tableWrap">
+        <div class="empty-state">NO SESSIONS LOGGED YET — START YOUR CHALLENGE</div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-wrapper -->
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-title">EDIT SESSION</div>
+    <input type="hidden" id="editId">
+    <div class="mb-3">
+      <label class="form-label-custom">Date</label>
+      <input type="date" class="input-custom" id="editDate">
+    </div>
+    <div class="mb-3">
+      <label class="form-label-custom">Time</label>
+      <input type="time" class="input-custom" id="editTime">
+    </div>
+    <div class="mb-3">
+      <label class="form-label-custom">Reps</label>
+      <input type="number" class="input-custom" id="editReps" min="1" max="999">
+    </div>
+    <div class="mb-3">
+      <label class="form-label-custom">Notes</label>
+      <input type="text" class="input-custom" id="editNotes">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">CANCEL</button>
+      <button class="btn-save" onclick="saveEdit()">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-bar" id="toast"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────
+const STORAGE_KEY = 'seated120_sessions_v1';
+let sessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let editingId = null;
+const CHALLENGE_DAYS = 120;
+
+// ─── INIT ─────────────────────────────────────────────────────────
+function init() {
+  const now = new Date();
+  document.getElementById('inputDate').value = toDateStr(now);
+  document.getElementById('inputTime').value = toTimeStr(now);
+  render();
+}
+
+// ─── CLOCK ────────────────────────────────────────────────────────
+function tickClock() {
+  const now = new Date();
+  document.getElementById('clockTime').textContent =
+    now.toLocaleTimeString('en-ZA', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('clockDate').textContent =
+    now.toLocaleDateString('en-ZA', {weekday:'short',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+// ─── HELPERS ──────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function toDateStr(d) { return d.toISOString().slice(0,10); }
+function toTimeStr(d) { return d.toTimeString().slice(0,5); }
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── LOG SESSION ──────────────────────────────────────────────────
+function logSession() {
+  const date  = document.getElementById('inputDate').value;
+  const time  = document.getElementById('inputTime').value;
+  const reps  = parseInt(document.getElementById('inputReps').value);
+  const notes = document.getElementById('inputNotes').value.trim();
+
+  if (!date || !time) { showToast('ADD DATE & TIME'); return; }
+  if (!reps || reps < 1) { showToast('ADD VALID REPS'); return; }
+
+  sessions.push({ id: uid(), date, time, reps, notes });
+  sessions.sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
+  save();
+
+  document.getElementById('inputReps').value = '';
+  document.getElementById('inputNotes').value = '';
+  showToast('SESSION LOGGED ✓');
+  render();
+}
+
+// ─── EDIT ─────────────────────────────────────────────────────────
+function openEdit(id) {
+  editingId = id;
+  const s = sessions.find(x=>x.id===id);
+  if (!s) return;
+  document.getElementById('editDate').value  = s.date;
+  document.getElementById('editTime').value  = s.time;
+  document.getElementById('editReps').value  = s.reps;
+  document.getElementById('editNotes').value = s.notes || '';
+  document.getElementById('editModal').classList.add('active');
+}
+
+function closeModal() {
+  editingId = null;
+  document.getElementById('editModal').classList.remove('active');
+}
+
+function saveEdit() {
+  const s = sessions.find(x=>x.id===editingId);
+  if (!s) return;
+  const reps = parseInt(document.getElementById('editReps').value);
+  if (!reps || reps < 1) { showToast('INVALID REPS'); return; }
+
+  s.date  = document.getElementById('editDate').value;
+  s.time  = document.getElementById('editTime').value;
+  s.reps  = reps;
+  s.notes = document.getElementById('editNotes').value.trim();
+
+  sessions.sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
+  save();
+  closeModal();
+  showToast('SESSION UPDATED ✓');
+  render();
+}
+
+// ─── DELETE ───────────────────────────────────────────────────────
+function deleteSession(id) {
+  if (!confirm('Delete this session?')) return;
+  sessions = sessions.filter(x=>x.id!==id);
+  save();
+  showToast('SESSION DELETED');
+  render();
+}
+
+// ─── STATS ────────────────────────────────────────────────────────
+function calcStats() {
+  const uniqueDays = [...new Set(sessions.map(s=>s.date))].sort();
+  const totalReps  = sessions.reduce((a,s)=>a+s.reps,0);
+  const dayCount   = uniqueDays.length;
+
+  // streak
+  let streak = 0;
+  const today = toDateStr(new Date());
+  const yesterday = toDateStr(new Date(Date.now()-86400000));
+  if (uniqueDays.includes(today) || uniqueDays.includes(yesterday)) {
+    const set = new Set(uniqueDays);
+    let check = uniqueDays.includes(today) ? today : yesterday;
+    while (set.has(check)) {
+      streak++;
+      const d = new Date(check); d.setDate(d.getDate()-1);
+      check = toDateStr(d);
+    }
+  }
+
+  // best single session reps
+  const best = sessions.length ? Math.max(...sessions.map(s=>s.reps)) : 0;
+
+  return { dayCount, totalReps, streak, best, uniqueDays };
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────
+function render() {
+  const { dayCount, totalReps, streak, best, uniqueDays } = calcStats();
+  const pct = Math.min(100, Math.round((dayCount / CHALLENGE_DAYS) * 100));
+  const remaining = Math.max(0, CHALLENGE_DAYS - dayCount);
+
+  document.getElementById('statDay').textContent      = dayCount;
+  document.getElementById('statTotalReps').textContent = totalReps.toLocaleString();
+  document.getElementById('statStreak').textContent   = streak;
+  document.getElementById('statBest').textContent     = best;
+  document.getElementById('progPct').textContent      = pct + '%';
+  document.getElementById('progFill').style.width     = pct + '%';
+  document.getElementById('progDaysLeft').textContent = remaining + ' days remaining';
+
+  renderDayGrid(uniqueDays);
+  renderChart();
+  renderTable();
+}
+
+function renderDayGrid(uniqueDays) {
+  const grid = document.getElementById('dayGrid');
+  const today = toDateStr(new Date());
+  const doneSet = new Set(uniqueDays);
+  grid.innerHTML = '';
+
+  for (let i = 1; i <= CHALLENGE_DAYS; i++) {
+    const d = document.createElement('div');
+    d.className = 'day-dot';
+    d.textContent = i;
+
+    // figure out date for this challenge slot
+    if (sessions.length > 0) {
+      const startDate = sessions[0]?.date;
+      const slotDate = offsetDate(startDate, i-1);
+      if (doneSet.has(slotDate)) {
+        d.classList.add('done');
+        if (slotDate === today) d.classList.add('today');
+      } else if (slotDate === today) {
+        d.classList.add('today');
+      }
+    }
+
+    grid.appendChild(d);
+  }
+}
+
+function offsetDate(base, days) {
+  const d = new Date(base + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return toDateStr(d);
+}
+
+function renderChart() {
+  const container = document.getElementById('chartBars');
+  container.innerHTML = '';
+
+  // last 14 days
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(toDateStr(d));
+  }
+
+  const dayTotals = days.map(date => {
+    const total = sessions.filter(s=>s.date===date).reduce((a,s)=>a+s.reps,0);
+    return { date, total };
+  });
+
+  const maxVal = Math.max(...dayTotals.map(d=>d.total), 1);
+
+  dayTotals.forEach(({ date, total }) => {
+    const col = document.createElement('div');
+    col.className = 'chart-bar-col';
+    const heightPct = Math.round((total/maxVal)*100);
+
+    col.innerHTML = `
+      <div class="chart-bar" style="height:${heightPct}%" data-val="${total}"></div>
+      <div class="chart-label">${date.slice(5)}</div>
+    `;
+    container.appendChild(col);
+  });
+}
+
+function renderTable() {
+  const wrap = document.getElementById('tableWrap');
+  if (sessions.length === 0) {
+    wrap.innerHTML = '<div class="empty-state">NO SESSIONS LOGGED YET — START YOUR CHALLENGE</div>';
+    return;
+  }
+
+  const rows = [...sessions].reverse().map(s => `
+    <tr>
+      <td><span class="badge-done">DAY</span></td>
+      <td>${formatDate(s.date)}</td>
+      <td>${s.time}</td>
+      <td style="color:var(--accent);font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;">${s.reps}</td>
+      <td style="color:var(--muted);font-size:0.7rem;">${s.notes || '—'}</td>
+      <td>
+        <button class="btn-edit" onclick="openEdit('${s.id}')">EDIT</button>
+        <button class="btn-delete" onclick="deleteSession('${s.id}')">DEL</button>
+      </td>
+    </tr>
+  `).join('');
+
+  wrap.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Reps</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function formatDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('en-ZA', {weekday:'short',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+}
+
+// ─── KICK OFF ─────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
